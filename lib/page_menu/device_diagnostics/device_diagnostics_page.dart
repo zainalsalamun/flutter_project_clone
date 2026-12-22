@@ -23,6 +23,7 @@ import 'widgets/fps_jank_monitor_card.dart';
 import 'services/app_screen_time_service.dart';
 import 'services/diagnostics_report_service.dart';
 import 'pages/network_speed_diagnostics_page.dart';
+import 'lab/device_lab_page.dart';
 
 class DeviceDiagnosticsPage extends StatelessWidget {
   const DeviceDiagnosticsPage({super.key});
@@ -309,6 +310,8 @@ class _DeviceDiagnosticsViewState extends State<_DeviceDiagnosticsView>
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               children: [
+                const DeviceLabEntry(),
+                const SizedBox(height: 16),
                 // 1. Live Device Status Pill (Fully Responsive)
                 Container(
                   padding: const EdgeInsets.symmetric(
