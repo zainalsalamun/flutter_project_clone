@@ -36,6 +36,7 @@ import android.graphics.BitmapFactory
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import io.flutter.plugin.common.EventChannel
 import java.io.BufferedReader
 import java.io.File
 import java.io.FileOutputStream
@@ -54,6 +55,7 @@ data class BatteryDiagnosticsData(
 )
 
 class MainActivity : FlutterActivity() {
+    private val motionLab by lazy { MotionLabStream(this) }
     private val CHANNEL = "com.naltech.project_clone/device_diagnostics"
     private var pendingPermissionResult: MethodChannel.Result? = null
     private val PERMISSION_REQUEST_CODE = 9911
@@ -143,10 +145,12 @@ class MainActivity : FlutterActivity() {
 
     override fun onResume() {
         super.onResume()
+        motionLab.resume()
         startLocationListening()
     }
 
     override fun onPause() {
+        motionLab.pause()
         super.onPause()
         try {
             val lm = getSystemService(Context.LOCATION_SERVICE) as? LocationManager
@@ -156,6 +160,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "com.naltech.project_clone/motion_lab")
+            .setStreamHandler(motionLab)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getDeviceDiagnostics" -> {
